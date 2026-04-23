@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Financeiro</title>
+
+  <!-- Fonte -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css"/>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+  <nav>
+    <div class="brand">
+      <h1>Dashboard</h1>
+      <small>Controle financeiro pessoal • MVP</small>
+    </div>
+
+    <div class="menu-container">
+      <button class="menu-btn" id="menuBtn">☰</button>
+
+      <div class="dropdown" id="dropdown">
+        <div class="groupTitle">Transações</div>
+
+        <a class="drop-link" href="cadastro.html">
+          <div class="drop-item">
+            <div class="icon">👤</div>
+            <div class="texts">
+              <b>Cadastro</b>
+              <small>Criar novo usuário</small>
+            </div>
+          </div>
+        </a>
+
+        <a class="drop-link" href="login.html">
+          <div class="drop-item">
+            <div class="icon">🔐</div>
+            <div class="texts">
+              <b>Login</b>
+              <small>Entrar na conta</small>
+            </div>
+          </div>
+        </a>
+
+        <button class="drop-item" id="logoutBtn">
+          <div class="icon">🚪</div>
+          <div class="texts">
+            <b>Sair</b>
+            <small>Encerrar sessão</small>
+          </div>
+        </button>
+
+        <button class="drop-item" onclick="openModal('fixo')">
+          <div class="icon">🏠</div>
+          <div class="texts">
+            <b>Gastos Fixos</b>
+            <small>Contas recorrentes</small>
+          </div>
+        </button>
+
+        <button class="drop-item" onclick="openModal('secundario')">
+          <div class="icon">🛒</div>
+          <div class="texts">
+            <b>Gastos Secundários</b>
+            <small>Variáveis</small>
+          </div>
+        </button>
+
+        <div class="groupTitle">Planejamento</div>
+
+        <button class="drop-item" onclick="openModal('reserva')">
+          <div class="icon">💰</div>
+          <div class="texts">
+            <b>Reserva</b>
+            <small>Separar valores para emergência</small>
+          </div>
+        </button>
+
+        <button class="drop-item" onclick="openModal('objetivo')">
+          <div class="icon">🎯</div>
+          <div class="texts">
+            <b>Objetivo</b>
+            <small>Meta financeira futura</small>
+          </div>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- Ações rápidas -->
+    <div class="quickbar">
+      <div class="quick-left">
+
+        <button class="pill secondary" onclick="openModal('salario')">
+          <span class="tag">R$</span> Receita do mês
+        </button>
+
+        <button class="pill" onclick="openModal('extra')">
+          <span class="tag">+</span> Ganho extra
+        </button>
+
+        <div class="month-menu-wrap">
+          <button class="pill" id="monthSelectorBtn">
+          <span class="tag">📅</span> <span id="monthSelectorLabel">Mês</span>
+        </button>
+          <div class="month-dropdown" id="monthDropdown">
+            <div class="groupTitle">Selecionar mês • <span id="monthYearLabel"></span></div>
+            <div id="monthOptions"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Cards -->
+    <section class="cards">
+      <div class="card">
+        <div class="card-head">
+          <h3>Receita do mês</h3>
+          <button class="edit-btn" onclick="openEditModal('receita')">Editar</button>
+        </div>
+        <div class="value income" id="incomeValue">R$ 0,00</div>
+        <div class="subline">
+          <span>Salário: <b id="salaryValue">R$ 0,00</b></span>
+          <span>Extras: <b id="extrasValue">R$ 0,00</b></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Despesas do mês</h3>
+          <button class="edit-btn" onclick="openEditModal('despesas')">Editar</button>
+        </div>
+        <div class="value expense" id="expenseValue">R$ 0,00</div>
+        <div class="subline">
+          <span>Fixos: <b id="fixedValue">R$ 0,00</b></span>
+          <span>Sec.: <b id="secondaryValue">R$ 0,00</b></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Saldo atual</h3>
+        <div class="value balance" id="balanceValue">R$ 0,00</div>
+      </div>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="graphs">
+      <div class="graph-card">
+        <h4>Evolução mensal</h4>
+        <canvas id="lineChart"></canvas>
+      </div>
+
+      <div class="graph-card">
+        <h4>Gastos por categoria</h4>
+        <canvas id="donutChart"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <h2 id="modalTitle"></h2>
+
+      <div class="field" id="fieldCategory">
+        <label for="categorySelect">Categoria</label>
+        <select id="categorySelect" title="Selecionar categoria"></select>
+      </div>
+
+      <div class="field">
+        <label for="valueInput">Valor</label>
+        <input type="number" id="valueInput" step="0.01" placeholder="0,00" title="Digite o valor">
+      </div>
+
+      <div class="field hidden-field" id="fieldEditTarget">
+        <label for="editTargetSelect">Editar campo</label>
+        <select id="editTargetSelect" title="Selecionar campo para edicao"></select>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-save" id="saveBtn">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="categoryDetailModal">
+    <div class="modal-content">
+      <h2 id="categoryDetailTitle">Detalhes da categoria</h2>
+      <div id="categoryDetailTotal" class="detail-total">R$ 0,00</div>
+      <div id="categoryDetailList" class="detail-list"></div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" onclick="closeCategoryDetailModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cadastro | Dashboard Financeiro</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <nav>
+    <div class="brand">
+      <h1>Dashboard</h1>
+      <small>Controle financeiro pessoal • MVP</small>
+    </div>
+
+    <div class="menu-container">
+      <a class="pill" href="login.html">
+        <span class="tag">←</span> Login
+      </a>
+    </div>
+  </nav>
+
+  <main>
+    <section class="auth-wrap">
+      <div class="card">
+        <h2 class="auth-card-title">Cadastro</h2>
+        <p class="auth-card-subtitle">Preencha os dados para criar seu usuário.</p>
+
+        <form id="registerForm">
+          <div class="field">
+            <label for="registerName">Nome</label>
+            <input id="registerName" name="nome" type="text" placeholder="Digite seu nome" required />
+          </div>
+
+          <div class="field">
+            <label for="registerPassword">Senha</label>
+            <div class="password-wrap">
+              <input id="registerPassword" name="senha" type="password" placeholder="Digite sua senha" required />
+              <button type="button" class="toggle-password" id="toggleRegisterPassword" title="Mostrar senha">👁</button>
+            </div>
+          </div>
+
+          <div class="form-feedback" id="registerFeedback"></div>
+
+          <div class="modal-actions">
+            <button class="btn btn-cancel" type="button" onclick="window.location.href='index.html'">Cancelar</button>
+            <button class="btn btn-save" type="submit">Cadastrar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE = (() => {
+      const localHost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+      const servedByAnotherPort = localHost && window.location.port && window.location.port !== "3000";
+      return window.location.protocol === "file:" || servedByAnotherPort ? "http://localhost:3000" : "";
+    })();
+    const registerForm = document.getElementById("registerForm");
+    const registerFeedback = document.getElementById("registerFeedback");
+    const registerPassword = document.getElementById("registerPassword");
+    const toggleRegisterPassword = document.getElementById("toggleRegisterPassword");
+
+    toggleRegisterPassword.addEventListener("click", () => {
+      const hidden = registerPassword.type === "password";
+      registerPassword.type = hidden ? "text" : "password";
+      toggleRegisterPassword.textContent = hidden ? "🙈" : "👁";
+    });
+
+    registerForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const nome = document.getElementById("registerName").value.trim();
+      const senha = document.getElementById("registerPassword").value.trim();
+      if (!nome || !senha) return;
+
+      registerFeedback.textContent = "Enviando cadastro...";
+      try {
+        const response = await fetch(`${API_BASE}/api/auth/register`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome, senha })
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          registerFeedback.textContent = data.error || "Falha no cadastro.";
+          return;
+        }
+
+        registerForm.reset();
+        window.location.href = "login.html";
+      } catch (error) {
+        registerFeedback.textContent = "Erro de conexao com o servidor.";
+      }
+    });
+  </script>
+</body>
+</html>
